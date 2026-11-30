@@ -49,7 +49,7 @@ Status values: `Not started` / `In progress` / `Done (tested)`. Nothing is marke
 | M9 Validation agents | Four scorers in parallel (Demand+Pain, Competition+Differentiation, Feasibility, Risk); own rubric, tools, output schema each; computed features + model judgment; every score cites evidence ids or the scorer abstains | 8 | Not started |
 | M10 Scoring Model | Fine-tuned 1B-3B model (LoRA/QLoRA) in its own container; at least 300 training examples, at least 60 hand-checked; fallback to hosted model; base vs fine-tuned vs hosted comparison | 10 | Not started |
 | M10t Fine-tuning pipeline | Offline data, training, eval; data, scripts and documented commands in the repo | 10 | Not started |
-| M11 Verdict Engine | Plain code, no LLM; deterministic; rules in a ConfigMap; unit tests for every gate, threshold edge, sensitivity check and what-if | 2 | Not started |
+| M11 Verdict Engine | Plain code, no LLM; deterministic; rules in a ConfigMap; unit tests for every gate, threshold edge, sensitivity check and what-if | 2 | Done as library + HTTP API (tested). Rules live in `config/verdict.yaml`; the ConfigMap itself and the container arrive in Phase 4 |
 | M12 Critic + Guardrails | Claim check against evidence; injection defence (fetched text is data); input rail; approval above budget | 8 | Not started |
 | M13 AgenticOps | Per-run tracing; budgets; prompt + rubric registry; evaluation harness; drift reports; dashboard | 11 | Not started |
 | M14 Platform | Protected main + PRs; GitHub Actions on every PR; Jenkins for delivery; one Docker image per module; full Kubernetes deployment with rollout and rollback | 1, 4 | Not started |
@@ -60,22 +60,22 @@ Weights were checked against DESC 5.3 and match the table in the master prompt.
 
 | ID | Rule | Reading adopted (ambiguities flagged) | Status |
 |---|---|---|---|
-| V-01 | Six dimensions scored 0-5 with confidence 0-1 and evidence ids | - | Not started |
-| V-02 | Gate order: Evidence, Feasibility, Risk, Duplicate. A failed gate decides the verdict | - | Not started |
-| V-03 | Evidence gate: at least 3 independent sources on at least 2 platforms, else INSUFFICIENT EVIDENCE | - | Not started |
-| V-04 | Feasibility gate: build effort fits available hours, else NO-GO with hours gap | - | Not started |
-| V-05 | Risk gate: no legal/safety blocker, else NO-GO with blocker named | - | Not started |
-| V-06 | Duplicate gate: no same-user clone unless Differentiation >= 3, else NO-GO with product named | "3 or more" read as >= 3 | Not started |
-| V-07 | Weighted score = sum(weight x score) / 5, giving 0-100; weights sum to 100; presets per goal | Presets may be changed only with justification | Not started |
-| V-08 | Confidence = 0.7 x mean dimension confidence + 0.3 x min(1, sources/5); below 0.5 is INSUFFICIENT EVIDENCE | "Below 0.5" read as < 0.5 | Not started |
-| V-09 | GO: score >= T_go (70) and no score below floor (1.5) on the first five dimensions | "At least" read as >= 70; floor breach read as < 1.5; Learning excluded from floor | Not started |
-| V-10 | PIVOT: T_no <= score < T_go, or floor breach; names the weakest dimension | T_no = 50 read as inclusive for PIVOT ("Below T_no is NO-GO") | Not started |
-| V-11 | NO-GO: score < T_no (50) | - | Not started |
-| V-12 | Challenge: each accepted objection lowers the matching score by 0.5 (max 1.0 total) and confidence by 0.1; unsupported ones discarded | Confidence floor at 0 assumed | Not started |
-| V-13 | Sensitivity: each weight +/-20% (difference shared proportionally among others) and least-confident score +/-1; any verdict flip gives BORDERLINE and shows what flips it | Scores clamped to 0-5 assumed | Not started |
-| V-14 | What-would-make-GO: smallest change that changes the verdict; applying it re-runs scorers + engine and creates a new version | "Smallest" metric to be defined and documented in Phase 2 | Not started |
-| V-15 | Same input gives same output; rules loaded from a ConfigMap; versions recorded in every verdict | - | Not started |
-| V-16 | Worked example (DESC 5.4) used as a unit test: 70.5 GO; Feasibility weight 25 to 20 gives about 69.9 so GO/BORDERLINE; Competition 2 to 3 gives 73.5 and about 73.1 | Arithmetic re-derived by hand in Phase 0: 69.87 | Not started |
+| V-01 | Six dimensions scored 0-5 with confidence 0-1 and evidence ids | - | Done (tested, Phase 2) |
+| V-02 | Gate order: Evidence, Feasibility, Risk, Duplicate. A failed gate decides the verdict | - | Done (tested, Phase 2) |
+| V-03 | Evidence gate: at least 3 independent sources on at least 2 platforms, else INSUFFICIENT EVIDENCE | - | Done (tested, Phase 2) |
+| V-04 | Feasibility gate: build effort fits available hours, else NO-GO with hours gap | - | Done (tested, Phase 2) |
+| V-05 | Risk gate: no legal/safety blocker, else NO-GO with blocker named | - | Done (tested, Phase 2) |
+| V-06 | Duplicate gate: no same-user clone unless Differentiation >= 3, else NO-GO with product named | "3 or more" read as >= 3 | Done (tested, Phase 2) |
+| V-07 | Weighted score = sum(weight x score) / 5, giving 0-100; weights sum to 100; presets per goal | Presets may be changed only with justification | Done (tested, Phase 2) |
+| V-08 | Confidence = 0.7 x mean dimension confidence + 0.3 x min(1, sources/5); below 0.5 is INSUFFICIENT EVIDENCE | "Below 0.5" read as < 0.5 | Done (tested, Phase 2) |
+| V-09 | GO: score >= T_go (70) and no score below floor (1.5) on the first five dimensions | "At least" read as >= 70; floor breach read as < 1.5; Learning excluded from floor | Done (tested, Phase 2) |
+| V-10 | PIVOT: T_no <= score < T_go, or floor breach; names the weakest dimension | T_no = 50 read as inclusive for PIVOT ("Below T_no is NO-GO") | Done (tested, Phase 2) |
+| V-11 | NO-GO: score < T_no (50) | - | Done (tested, Phase 2) |
+| V-12 | Challenge: each accepted objection lowers the matching score by 0.5 (max 1.0 total) and confidence by 0.1; unsupported ones discarded | Confidence floor at 0 assumed | Done (tested, Phase 2) |
+| V-13 | Sensitivity: each weight +/-20% (difference shared proportionally among others) and least-confident score +/-1; any verdict flip gives BORDERLINE and shows what flips it | Scores clamped to 0-5 assumed | Done (tested, Phase 2) |
+| V-14 | What-would-make-GO: smallest change that changes the verdict; applying it re-runs scorers + engine and creates a new version | "Smallest" metric to be defined and documented in Phase 2 | Done for single-change suggestions (tested, Phase 2); see ADR 0002 |
+| V-15 | Same input gives same output; rules loaded from a ConfigMap; versions recorded in every verdict | - | Done (tested, Phase 2) |
+| V-16 | Worked example (DESC 5.4) used as a unit test: 70.5 GO; Feasibility weight 25 to 20 gives about 69.9 so GO/BORDERLINE; Competition 2 to 3 gives 73.5 and about 73.1 | Arithmetic re-derived by hand in Phase 0: 69.87 | Done (tested, Phase 2) |
 | V-17 | Tuning: own labelled set (never used for model training); before/after confusion matrices; false-GO reported separately; final values in the ConfigMap | - | Not started |
 
 ## 5. Data and RAG (DESC 4, GUIDE 5, 2.1)
