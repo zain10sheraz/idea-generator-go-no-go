@@ -1,0 +1,82 @@
+name: pr-checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: mypy scripts
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+
+  docs-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/check_docs_links.py
+
+  # The jobs below stay green until the thing they check exists, then start enforcing.
+  # They are real checks from the moment Dockerfiles / manifests are added (Phase 4).
+  docker-build-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and scan every service image
+        run: |
+          shopt -s nullglob
+          dockerfiles=(services/*/Dockerfile)
+          if [ ${#dockerfiles[@]} -eq 0 ]; then
+            echo "No service Dockerfiles yet; nothing to build."
+            exit 0
+          fi
+          for df in "${dockerfiles[@]}"; do
+            svc=$(basename "$(dirname "$df")")
+            docker build -t "$svc:${{ github.sha }}" "services/$svc"
+            echo "$svc" >> built-images.txt
+          done
+      - name: Install Trivy
+        run: |
+          [ -f built-images.txt ] || exit 0
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin v0.58.1
+      - name: Scan images (fail on CRITICAL)
+        run: |
+          [ -f built-images.txt ] || { echo "nothing to scan"; exit 0; }
+          while read -r svc; do
+            trivy image --exit-code 1 --severity CRITICAL "$svc:${{ github.sha }}"
+          done < built-images.txt
+
+  manifest-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Kubernetes manifests
+        run: |
+          if ! find k8s -name '*.y*ml' 2>/dev/null | grep -q .; then
+            echo "No manifests yet; nothing to validate."
+            exit 0
+          fi
+          curl -sfL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
+          ./kubeconform -strict -summary -ignore-missing-schemas k8s

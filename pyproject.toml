@@ -1,0 +1,23 @@
+[project]
+name = "idea-generator-go-no-go"
+version = "0.0.0"
+description = "CS4032 semester project: Idea Generator with Go / No-Go"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+exclude = ["^\\.venv/"]
+
+[tool.pytest.ini_options]
+# Each service adds its own tests directory here as it is created.
+testpaths = ["tests", "services"]
+pythonpath = ["."]
