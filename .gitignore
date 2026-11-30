@@ -1,0 +1,46 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+kubeconfig
+*.kubeconfig
+secrets/
+k8s/**/secret*.yaml
+!k8s/**/secret*.example.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node / frontend
+node_modules/
+dist/
+build/
+.vite/
+
+# Data, models and runtime output (large or regenerated; keep only small curated fixtures)
+data/raw/
+data/cache/
+models/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+traces/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
