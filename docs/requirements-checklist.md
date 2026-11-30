@@ -12,7 +12,7 @@ Status values: `Not started` / `In progress` / `Done (tested)`. Nothing is marke
 | R-02 | Keep an AI-usage log (what AI wrote, what changed, why) | all | In progress |
 | R-03 | Collect data only via official APIs / allowed pages; respect robots.txt and rate limits; no private data | 5 | Not started |
 | R-04 | Never commit keys or passwords (`.env.example` only) | 0 | In progress |
-| R-05 | GitHub repo created day 1; `main` protected; PRs only; required status checks | 0, 1 | In progress |
+| R-05 | GitHub repo created day 1; `main` protected; PRs only; required status checks | 0, 1 | In progress (PR workflow in use; branch protection proposed in docs/ci-cd.md, not yet applied) |
 | R-06 | One issue per task, linked to its PR; small branches; conventional commits | all | In progress |
 | R-07 | Create one merge conflict on purpose, resolve it in a PR, keep the screenshot | 13 | Not started |
 | R-08 | Thin end-to-end version on Kubernetes early (GUIDE 12) | 4 | Not started |
@@ -120,8 +120,8 @@ Weights were checked against DESC 5.3 and match the table in the master prompt.
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
 | P-01 | Protected `main`, PRs, required checks | 1 | Not started |
-| P-02 | GitHub Actions on every PR: lint + type check, unit tests (verdict engine), UI component tests, retrieval gate, Docker build + image scan, manifest validation | 1 | Not started |
-| P-03 | Jenkinsfile: checkout, build/tag by commit SHA, push, deploy to test cluster, smoke test, nightly full eval vs baseline; failure stops the pipeline | 1, 4 | Not started |
+| P-02 | GitHub Actions on every PR: lint + type check, unit tests (verdict engine), UI component tests, retrieval gate, Docker build + image scan, manifest validation | 1 | In progress (workflow written; lint, tests and docs-link checks pass locally; remote run pending; verdict/UI/retrieval gates come with their phases) |
+| P-03 | Jenkinsfile: checkout, build/tag by commit SHA, push, deploy to test cluster, smoke test, nightly full eval vs baseline; failure stops the pipeline | 1, 4 | In progress (CI stages written, never run on Jenkins yet; delivery stages in Phase 4) |
 | P-04 | One Docker image per module (at least 6 distinct); multi-stage, non-root, pinned versions, `.dockerignore`, tagged by SHA, scanned in CI | 4 | Not started |
 | P-05 | Kubernetes namespace `idea-validator`: Deployments, Services, StatefulSets/PVCs, CronJobs, Jobs, ConfigMaps, Secrets, Ingress | 4 | Not started |
 | P-06 | `/health` and `/ready` on every service; liveness + readiness probes | 4 | Not started |
