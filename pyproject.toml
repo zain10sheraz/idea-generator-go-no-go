@@ -20,4 +20,4 @@ exclude = ["^\\.venv/"]
 [tool.pytest.ini_options]
 # Each service adds its own tests directory here as it is created.
 testpaths = ["tests", "services"]
-pythonpath = ["."]
+pythonpath = [".", "services/verdict/src", "services/verdict/tests"]

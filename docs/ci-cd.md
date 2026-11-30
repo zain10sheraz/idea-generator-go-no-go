@@ -4,13 +4,13 @@
 
 | Job | What it checks | State today |
 |---|---|---|
-| `lint-and-types` | `ruff check .`, `mypy scripts` | Active |
-| `tests` | `pytest -q` | Active (tests for `scripts/`) |
+| `lint-and-types` | `ruff check .`, `mypy` (strict) on `scripts` and the verdict engine | Active |
+| `tests` | `pytest -q` with a 90% coverage floor on the verdict engine | Active (scripts + verdict engine) |
 | `docs-links` | Relative links in all Markdown files resolve | Active |
 | `docker-build-and-scan` | Builds every `services/*/Dockerfile`, Trivy scan fails on CRITICAL | Passes with "nothing to build" until Phase 4 adds Dockerfiles |
 | `manifest-validation` | `kubeconform -strict` on `k8s/` | Passes with "nothing to validate" until Phase 4 adds manifests |
 
-Still to add in later phases: the verdict-engine tests (Phase 2, picked up automatically via `testpaths`), UI component tests (Phase 9), and the retrieval quality gate (Phase 6).
+Still to add in later phases: UI component tests (Phase 9), and the retrieval quality gate (Phase 6).
 
 ## Jenkins (`Jenkinsfile`)
 
@@ -29,7 +29,7 @@ Today: checkout, install, lint/types, tests, docs links, polling the repo every 
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements-dev.txt   # Windows; use .venv/bin/python on Linux/macOS
 .venv/Scripts/python -m ruff check .
-.venv/Scripts/python -m mypy scripts
-.venv/Scripts/python -m pytest -q
+.venv/Scripts/python -m mypy scripts services/verdict/src services/verdict/tests
+.venv/Scripts/python -m pytest -q --cov=verdict_engine --cov-fail-under=90
 .venv/Scripts/python scripts/check_docs_links.py
 ```
